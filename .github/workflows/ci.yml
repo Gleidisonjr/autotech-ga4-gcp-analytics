@@ -1,0 +1,34 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Testes do gerador e da carga
+        run: python -m pytest -q tests
+      - name: Gera os dados
+        run: python gerador/gera_dados.py
+      - name: Carga
+        run: python pipeline/carga.py
+      - name: Modelos e testes do dbt
+        working-directory: autotech_dbt
+        run: dbt build --profiles-dir .
+      - name: O painel publicado está em dia com os dados
+        run: |
+          python pipeline/exporta_painel.py
+          git diff --exit-code site/dados.json

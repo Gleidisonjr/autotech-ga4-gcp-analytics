@@ -18,9 +18,9 @@ O ciclo de venda típico passa por **tráfego digital (site/app) → lead (formu
 
 ## Objetivos do projeto
 
-1. **Unificar** dados de web (GA4), CRM (leads) e contratos em um único ambiente analítico (BigQuery).
-2. **Modelar** em camadas (raw → trusted → analytics) para reprodutibilidade e governança.
+1. **Unificar** dados de web (GA4), CRM (leads) e contratos em um único ambiente analítico.
+2. **Modelar** em camadas (bruto → staging → intermediário → marts) para reprodutibilidade e governança.
 3. **Medir** funil (sessões → lead → demo → contrato), performance por canal, atribuição simplificada (ex.: last non-direct) e tempo até conversão.
 4. **Documentar** plano de mensuração GA4, taxonomia, checklist GTM/GA4 e arquitetura para uso em portfólio e alinhamento com times.
 
-Este repositório **simula** esse fluxo com dados sintéticos, permitindo que qualquer pessoa com acesso ao GCP reproduza o pipeline sem depender de GA4 ou CRM reais.
+Este repositório **simula** esse fluxo com dados fictícios no formato da exportação do GA4. Tudo roda em um computador comum, com DuckDB, sem depender de conta em nuvem, GA4 ou CRM reais.

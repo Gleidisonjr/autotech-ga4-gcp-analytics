@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoTech B2B: do clique ao contrato</title>
+<meta name="description" content="Projeto de dados de marketing B2B: eventos no formato do GA4, funil até o contrato, três modelos de atribuição e custo por contrato, com dbt e DuckDB.">
+<meta name="theme-color" content="#1c1f24">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="AutoTech B2B: do clique ao contrato">
+<meta property="og:description" content="Funil, atribuição e custo por contrato a partir de eventos no formato do GA4.">
+<meta property="og:url" content="https://gleidisonjr.github.io/autotech-ga4-gcp-analytics/">
+<meta property="og:image" content="https://gleidisonjr.github.io/autotech-ga4-gcp-analytics/previa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="dados.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#credito">Pular para os canais</a>
+<header class="topo">
+  <div class="wrap">
+    <a class="logo" href="./"><span class="logo-p">AT</span>AutoTech B2B</a>
+    <nav class="nav" aria-label="Seções"><a href="#credito">Canais</a><a href="#tempo">Tempo</a><a href="#meses">Mês a mês</a><a href="#metodo">Como foi feito</a></nav>
+    <a class="btn btn-c btn-p" href="https://github.com/Gleidisonjr/autotech-ga4-gcp-analytics">Ver o código</a>
+  </div>
+</header>
+
+<main>
+<section class="ab" aria-labelledby="t-ab">
+  <div class="wrap">
+    <h1 id="t-ab">Do clique ao contrato.</h1>
+    <p class="ab-p" id="ab-p">Um ano de visitas ao site de uma empresa fictícia de tecnologia para frotas. Este painel mostra em que ponto do caminho as pessoas saem e qual canal trouxe quem chegou ao fim.</p>
+    <div class="ab-cta"><a class="btn btn-v" href="#credito">Ver quem leva o crédito</a><a class="btn btn-c" href="#metodo">Como foi feito</a></div>
+  </div>
+  <div class="estrada-area">
+    <div class="wrap">
+      <ol class="estrada" id="estrada" aria-label="Funil: da sessão ao contrato"></ol>
+      <p class="nota" id="nota-funil"></p>
+    </div>
+  </div>
+</section>
+
+<form class="filtros" id="filtros" aria-label="Filtros do painel">
+  <div class="wrap">
+    <fieldset><legend>Período</legend><div class="seg" id="f-tri"></div></fieldset>
+    <fieldset><legend>Crédito do contrato</legend><div class="seg" id="f-modelo">
+      <button type="button" data-chave="modelo" data-v="primeiro_toque" aria-pressed="false">Primeira visita</button><button type="button" data-chave="modelo" data-v="linear" aria-pressed="false">Dividido</button><button type="button" data-chave="modelo" data-v="ultimo_nao_direto" aria-pressed="true">Último clique</button>
+    </div></fieldset>
+  </div>
+</form>
+
+<section class="sec" id="credito" aria-labelledby="t-credito">
+  <div class="wrap">
+    <div class="sh">
+      <h2 id="t-credito">Quem leva o crédito</h2>
+      <p id="frase-credito" aria-live="polite"></p>
+    </div>
+    <div class="rolagem"><table class="tabela" id="tabela-canais"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <p class="nota" id="nota-modelo"></p>
+  </div>
+</section>
+
+<section class="sec sec-b" id="tempo" aria-labelledby="t-tempo">
+  <div class="wrap par">
+    <div>
+      <div class="sh"><h2 id="t-tempo">Ninguém fecha na primeira visita</h2><p id="frase-jornada"></p></div>
+      <div class="barras" id="jornada"></div>
+    </div>
+    <div>
+      <div class="placa distancias" id="distancias"></div>
+      <p class="nota">Dias entre o cadastro e a assinatura. Metade dos contratos fecha antes da mediana; a faixa cobre a metade central.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="meses" aria-labelledby="t-meses">
+  <div class="wrap">
+    <div class="sh"><h2 id="t-meses">Mês a mês</h2><p id="frase-meses">As barras verdes são os meses do período escolhido. Contratos contam no mês da assinatura.</p></div>
+    <div class="minis" id="minis"></div>
+    <div class="sh sh-2"><h2>Por tipo de cliente</h2></div>
+    <div class="rolagem"><table class="tabela" id="tabela-segmentos"><thead></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="sec sec-a" aria-labelledby="t-qualidade">
+  <div class="wrap">
+    <div class="sh"><h2 id="t-qualidade">O que ficou fora da conta</h2><p>Antes de contar sessões, o pipeline limpa três problemas comuns de coleta e avisa quanto removeu.</p></div>
+    <dl class="fora" id="fora"></dl>
+  </div>
+</section>
+
+<section class="sec" id="metodo" aria-labelledby="t-metodo">
+  <div class="wrap">
+    <div class="sh"><h2 id="t-metodo">Como foi feito</h2><p>Os dados são fictícios, gerados no mesmo formato em que o GA4 exporta para o BigQuery. O resto é o trabalho de verdade: planejar a coleta, modelar, testar e atribuir.</p></div>
+    <ol class="etapas">
+      <li><b>1</b><h3>Coleta planejada</h3><p>Plano de mensuração, nomes de eventos e roteiro de conferência no GTM antes de qualquer número.</p><a href="https://github.com/Gleidisonjr/autotech-ga4-gcp-analytics/tree/main/docs">Ver os documentos</a></li>
+      <li><b>2</b><h3>Formato do GA4</h3><p>Uma tabela por dia, parâmetros em lista e origem do usuário separada da origem da sessão, como na exportação real.</p><a href="https://github.com/Gleidisonjr/autotech-ga4-gcp-analytics/blob/main/gerador/gera_dados.py">Ver o gerador</a></li>
+      <li><b>3</b><h3>Modelos testados</h3><p id="p-dbt">O dbt monta sessões, liga visitas anônimas à pessoa do CRM e confere cada total com a origem.</p><a href="https://github.com/Gleidisonjr/autotech-ga4-gcp-analytics/tree/main/autotech_dbt/models">Ver os modelos</a></li>
+      <li><b>4</b><h3>Atribuição</h3><p>Três regras para dividir o crédito. O total de leads, contratos e valor é sempre o do CRM.</p><a href="https://github.com/Gleidisonjr/autotech-ga4-gcp-analytics/blob/main/autotech_dbt/models/intermediario/int_pontos_de_contato.sql">Ver a regra</a></li>
+    </ol>
+    <ul class="pilha" aria-label="Tecnologias"><li>GA4</li><li>SQL</li><li>dbt</li><li>DuckDB</li><li>Python</li><li>pytest</li><li>GitHub Actions</li><li>JavaScript</li></ul>
+  </div>
+</section>
+</main>
+
+<footer class="rodape">
+  <div class="wrap">
+    <div>
+      <h2>Gleidison Jr</h2>
+      <p>Analista de dados sênior e cientista de dados. Estudante de Ciências Econômicas na UFMT.</p>
+      <div class="ab-cta"><a class="btn btn-a" href="https://www.linkedin.com/in/gleidisonjr/">LinkedIn</a><a class="btn btn-c2" href="https://github.com/Gleidisonjr">GitHub</a></div>
+    </div>
+    <p class="nota">Empresa, visitas, leads, contratos e custos são fictícios. A primeira versão deste projeto rodou no BigQuery com Looker Studio e continua na pasta <a href="https://github.com/Gleidisonjr/autotech-ga4-gcp-analytics/tree/main/nuvem">nuvem</a> do repositório.</p>
+  </div>
+</footer>
+<script src="painel.js"></script>
+</body>
+</html>

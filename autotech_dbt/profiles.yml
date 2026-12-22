@@ -1,0 +1,7 @@
+autotech:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('AUTOTECH_DUCKDB', '../autotech.duckdb') }}"
+      threads: 2

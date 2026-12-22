@@ -1,0 +1,50 @@
+version: 2
+
+sources:
+  - name: bruto
+    description: Arquivos carregados por pipeline/carga.py, sem transformação.
+    tables:
+      - name: ga4_eventos
+        description: Eventos no formato da exportação do GA4 para o BigQuery (uma linha por evento, event_params em lista).
+      - name: crm_leads
+      - name: crm_contratos
+      - name: midia_custos
+
+models:
+  - name: stg_ga4__eventos
+    description: Um evento por linha, sem duplicados, com os parâmetros em colunas. Marca tráfego interno e eventos sem sessão.
+    columns:
+      - name: evento_id
+        data_tests: [unique, not_null]
+      - name: event_name
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [first_visit, session_start, page_view, view_item, user_engagement, form_start, form_submit, lead_generated, demo_requested]
+  - name: stg_crm__leads
+    columns:
+      - name: lead_id
+        data_tests: [unique, not_null]
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: porte
+        data_tests:
+          - accepted_values: {arguments: {values: [smb, mid, enterprise]}}
+      - name: segmento
+        data_tests:
+          - accepted_values: {arguments: {values: [fleet, dealership, insurance]}}
+      - name: status
+        data_tests:
+          - accepted_values: {arguments: {values: [new, qualified, disqualified]}}
+  - name: stg_crm__contratos
+    columns:
+      - name: contrato_id
+        data_tests: [unique, not_null]
+      - name: lead_id
+        data_tests:
+          - unique
+          - relationships: {arguments: {to: ref('stg_crm__leads'), field: lead_id}}
+  - name: stg_midia__custos
+    columns:
+      - name: custo
+        data_tests: [not_null]

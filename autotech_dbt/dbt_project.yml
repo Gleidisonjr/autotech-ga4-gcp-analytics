@@ -1,0 +1,26 @@
+name: autotech
+version: "2.0.0"
+profile: autotech
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+clean-targets: ["target"]
+
+vars:
+  hosts_internos: ["staging.autotech.example"]
+  janela_atribuicao_dias: 90   # sessões mais antigas que isso não recebem crédito pelo lead
+  fuso_horas: -3               # fuso da propriedade do GA4 (Brasília), para datar leads e contratos
+
+models:
+  autotech:
+    staging:
+      +materialized: view
+    intermediario:
+      +materialized: table
+    marts:
+      +materialized: table
+
+seeds:
+  autotech:
+    +column_types: {pago: boolean}

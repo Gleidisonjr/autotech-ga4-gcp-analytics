@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: int_sessoes
+    columns:
+      - name: sessao_id
+        data_tests: [unique, not_null]
+      - name: canal
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [Outros]}
+              config: {severity: warn, where: "canal = 'Outros'"}
+  - name: int_identidades
+    columns:
+      - name: user_pseudo_id
+        data_tests: [unique, not_null]
+      - name: user_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_crm__leads'), field: user_id}}
+  - name: int_pontos_de_contato
+    columns:
+      - name: lead_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_crm__leads'), field: lead_id}}

@@ -1,59 +1,67 @@
 # Taxonomia de eventos e parâmetros
 
-## Convenção de nomenclatura
+## Convenção
 
-- **Eventos**: `snake_case`, em inglês, minúsculo (ex.: `form_start`, `lead_generated`).
-- **Parâmetros**: `snake_case`, em inglês (ex.: `page_location`, `traffic_source`).
-- **Valores**: preferir códigos ou IDs quando possível; labels em português apenas em dimensões de relatório, não em nomes de evento.
+- **Eventos e parâmetros**: `snake_case`, em inglês, minúsculo (`form_start`, `page_location`).
+- **Valores**: códigos estáveis (`fleet`, `demo`). Os nomes em português ficam só nos relatórios.
 
-## Eventos utilizados no projeto
+## Eventos
 
-| Evento | Descrição | Parâmetros típicos |
-|--------|-----------|--------------------|
-| `page_view` | Visualização de página | page_location, page_title |
-| `view_item` | Visualização de item/solução | page_location, item_id (opcional) |
-| `form_start` | Início de preenchimento de formulário | form_name, page_location |
-| `form_submit` | Envio de formulário | form_name, page_location |
-| `lead_generated` | Lead criado (thank-you ou sync CRM) | value (opcional) |
-| `demo_requested` | Demo agendada | value (opcional) |
-| `login` | Login no app | method (opcional) |
-| `feature_usage` | Uso de funcionalidade no app | feature_name, engagement_time_msec |
+| Evento | Descrição | Parâmetros próprios |
+|--------|-----------|---------------------|
+| `first_visit` | Primeira visita do navegador (nativo) | |
+| `session_start` | Início de sessão (nativo) | |
+| `page_view` | Visualização de página (nativo) | |
+| `user_engagement` | Tempo de engajamento (nativo) | `engagement_time_msec` |
+| `view_item` | Página de solução | `item_id` |
+| `form_start` | Início do formulário | `form_name` |
+| `form_submit` | Envio do formulário | `form_name` |
+| `lead_generated` | Lead criado, na página de agradecimento | `form_name` |
+| `demo_requested` | Demonstração agendada | |
 
-## Parâmetros comuns (dimensões de evento)
+## Parâmetros presentes em todo evento
 
 | Parâmetro | Tipo | Exemplo | Observação |
 |-----------|------|---------|------------|
-| page_location | string | https://autotech.com/demo | URL da página |
-| page_title | string | Solicitar demo | Título da página |
-| traffic_source | string | google, linkedin, (direct) | Origem do tráfego |
-| traffic_medium | string | cpc, organic, referral | Meio |
-| traffic_campaign | string | campaign_fleet_q4 | Campanha (utm_campaign) |
-| device_category | string | desktop, mobile | Dispositivo |
-| geo_country | string | BR | País |
-| engagement_time_msec | number | 15000 | Tempo de engajamento em ms |
-| value | number | 1 | Valor (conversão, receita simulada) |
+| `page_location` | texto | `https://www.autotech.example/demo` | Endereço da página |
+| `page_title` | texto | Peça uma demonstração | Título da página |
+| `ga_session_id` | inteiro | 1751381202 | Identifica a sessão junto com o `user_pseudo_id`. Falta em quem recusou cookies |
+| `ga_session_number` | inteiro | 2 | Número da sessão da pessoa |
+| `session_engaged` | texto | 1 | Presente quando a sessão é engajada |
 
-## Exemplos de payload (GTM / GA4)
+## Campos fora de `event_params`
 
-**form_submit (formulário de demo):**
+| Campo | Conteúdo |
+|-------|----------|
+| `traffic_source.source`, `.medium`, `.name` | Origem do **primeiro acesso** da pessoa |
+| `collected_traffic_source.manual_source`, `.manual_medium`, `.manual_campaign_name` | UTMs coletadas no evento |
+| `device.category` | desktop, mobile ou tablet |
+| `geo.region` | Estado |
+| `user_pseudo_id`, `user_id` | Cookie do GA4 e código do CRM |
+
+## Exemplo de carga no dataLayer
+
 ```json
 {
   "event": "form_submit",
-  "page_location": "https://autotech.com/demo",
-  "form_name": "demo_request",
-  "traffic_source": "google",
-  "traffic_medium": "cpc",
-  "traffic_campaign": "campaign_fleet_q4"
+  "form_name": "demo"
 }
 ```
 
-**lead_generated (thank-you):**
+## Como o evento chega na exportação
+
 ```json
 {
-  "event": "lead_generated",
-  "page_location": "https://autotech.com/thank-you",
-  "value": 1
+  "event_date": "20250701",
+  "event_timestamp": 1751381385413343,
+  "event_name": "lead_generated",
+  "event_params": [
+    {"key": "page_location", "value": {"string_value": "https://www.autotech.example/obrigado"}},
+    {"key": "ga_session_id", "value": {"int_value": 1751381202}},
+    {"key": "form_name", "value": {"string_value": "demo"}}
+  ],
+  "user_pseudo_id": "1545074785.1723929946",
+  "user_id": "crm_42042273",
+  "traffic_source": {"source": "google", "medium": "cpc", "name": "frota_search"}
 }
 ```
-
-Consistência entre GA4, GTM e a estrutura dos CSVs/raw no BigQuery facilita a futura troca do mock pela exportação real.

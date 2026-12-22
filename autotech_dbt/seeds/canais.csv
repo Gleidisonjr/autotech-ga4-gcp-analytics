@@ -1,0 +1,10 @@
+source,medium,canal,pago
+google,organic,Google orgânico,false
+google,cpc,Google Ads,true
+linkedin,paid_social,LinkedIn Ads,true
+meta,paid_social,Meta Ads,true
+(direct),(none),Direto,false
+newsletter,email,E-mail,false
+portaldofrotista.example,referral,Parceiros,false
+youtube,video,YouTube,false
+bing,organic,Bing orgânico,false

@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: mart_leads
+    description: Uma linha por lead, com a jornada antes do cadastro e o que aconteceu depois.
+    columns:
+      - name: lead_id
+        data_tests: [unique, not_null]
+      - name: canal_primeiro_toque
+        data_tests: [not_null]
+      - name: canal_ultimo_nao_direto
+        data_tests: [not_null]
+      - name: sessoes_ate_o_lead
+        data_tests: [not_null]
+  - name: mart_atribuicao
+    description: Crédito de leads, contratos e valor por canal, trimestre do lead e modelo de atribuição.
+  - name: mart_canais
+    description: Sessões e custo de mídia por canal e trimestre.
+  - name: mart_funil
+    description: Uma linha por trimestre, da sessão ao contrato.
+    columns:
+      - name: trimestre
+        data_tests: [unique, not_null]
+  - name: mart_mensal
+    columns:
+      - name: mes
+        data_tests: [unique, not_null]
+  - name: mart_qualidade_da_coleta
+    description: Uma linha com o que foi recebido, removido e analisado.

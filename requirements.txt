@@ -1,7 +1,4 @@
-# AutoTech B2B - ETL BigQuery
-# Python 3.9+
-
-google-cloud-bigquery>=3.11.0
-pyyaml>=6.0
-pandas>=2.0.0
-pandas-gbq>=0.26.1
+dbt-core==1.12.8
+dbt-duckdb==1.12.0
+duckdb==2.0.1
+pytest==9.2.0

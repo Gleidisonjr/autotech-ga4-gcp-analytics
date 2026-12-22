@@ -2,56 +2,50 @@
 
 ## Escopo
 
-Plano de implementação do **Google Analytics 4** para o cenário AutoTech B2B, cobrindo eventos, parâmetros e dimensões necessários para funil (Web/App → Lead → Demo → Contrato) e performance de canais.
+Plano de implementação do **Google Analytics 4** para o cenário AutoTech B2B: os eventos, parâmetros e dimensões
+necessários para medir o funil (site → lead → demonstração → contrato) e o desempenho dos canais.
 
 ## Objetivos de mensuração
 
-| Objetivo | Métrica / evento principal |
-|----------|-----------------------------|
-| Tráfego e engajamento | page_view, session_start, engagement_time |
-| Início do funil | form_start, form_submit (formulário de contato/demo) |
-| Conversão lead | lead_generated (ou event customizado vinculado ao CRM) |
-| Solicitação de demo | demo_requested |
-| Comportamento logado | login, feature_usage (opcional) |
+| Objetivo | Evento principal |
+|----------|------------------|
+| Tráfego e engajamento | `session_start`, `page_view`, `user_engagement` |
+| Interesse por solução | `view_item` |
+| Início do funil | `form_start`, `form_submit` |
+| Conversão em lead | `lead_generated` |
+| Pedido de demonstração | `demo_requested` |
 
-## Eventos recomendados
+## Eventos
 
-| Nome do evento | Gatilho sugerido | Parâmetros principais |
-|----------------|------------------|------------------------|
-| `page_view` | Todas as páginas (GA4 nativo ou GTM) | page_location, page_title |
-| `view_item` | Visualização de página de produto/solução | item_id, item_name, segment |
-| `form_start` | Foco no primeiro campo do formulário | form_name, form_destination |
-| `form_submit` | Envio do formulário | form_name, form_destination |
-| `lead_generated` | Página de thank-you ou webhook CRM | value (opcional) |
-| `demo_requested` | Confirmação de agendamento de demo | value (opcional) |
-| `login` | Login no app | method (opcional) |
-| `feature_usage` | Uso de feature no app | feature_name, engagement_time_msec |
+| Evento | Quando dispara | Parâmetros |
+|--------|----------------|------------|
+| `page_view` | Em toda página (nativo do GA4) | `page_location`, `page_title` |
+| `view_item` | Página de solução | `item_id` (fleet, dealership ou insurance) |
+| `form_start` | Foco no primeiro campo do formulário | `form_name` (demo ou contato) |
+| `form_submit` | Envio do formulário | `form_name` |
+| `lead_generated` | Página de agradecimento | `form_name` |
+| `demo_requested` | Confirmação do agendamento | |
 
-## Dimensões de tráfego
+Os nomes e exemplos de carga estão em [03_taxonomia_eventos_parametros.md](03_taxonomia_eventos_parametros.md).
 
-- **traffic_source** (utm_source ou default)
-- **traffic_medium** (utm_medium ou default)
-- **traffic_campaign** (utm_campaign)
-- **device_category** (desktop / mobile / tablet)
-- **geo_country** (país)
+## Origem do tráfego
 
-Garantir que UTM seja preenchido em campanhas pagas e que o GTM envie esses campos nos eventos relevantes.
+- Toda campanha paga usa `utm_source`, `utm_medium` e `utm_campaign`.
+- Na exportação, a origem coletada em cada evento fica em `collected_traffic_source`.
+  O campo `traffic_source` guarda só a origem do **primeiro acesso** da pessoa e não muda depois.
+- A origem de cada sessão é calculada no modelo `int_sessoes`, a partir do primeiro evento com UTM. Sem UTM, a sessão é direta.
 
-## User ID e sessão
+## Identificação da pessoa
 
-- **user_id**: enviar quando o usuário estiver identificado (login ou identificador persistente).
-- **session_id**: mantido pelo GA4; em export BigQuery corresponde ao conceito de sessão do GA4.
+- `user_pseudo_id`: cookie do GA4, existe desde a primeira visita.
+- `user_id`: enviado pelo site **depois** do cadastro, com o mesmo código que o CRM usa.
+- O modelo `int_identidades` liga os dois. Assim, as visitas anônimas anteriores ao cadastro também entram na jornada do lead.
 
-Para atribuição e tempo até conversão, a exportação para BigQuery permite cruzar eventos com CRM/contratos via user_id ou session_id conforme modelagem do projeto.
+## Exportação
 
-## Integração com BigQuery
+A exportação diária do GA4 cria uma tabela por dia (`events_AAAAMMDD`), com uma linha por evento e os parâmetros na lista
+`event_params`. Os dados fictícios deste repositório seguem esse formato; trocar pelo dado real exige só apontar a carga para a exportação.
 
-- Ativar **exportação contínua** do GA4 para BigQuery (diária ou streaming).
-- Datasets esperados: eventos em tabelas particionadas por data (ex.: `events_*`).
-- Neste repositório, os dados são **mock** em CSV espelhando a estrutura esperada; em produção substituir pela exportação real.
+## Conferência
 
-## Próximos passos
-
-- Implementar eventos e parâmetros no GTM conforme `03_taxonomia_eventos_parametros.md`.
-- Validar com `04_checklist_gtm_ga4_qa.md`.
-- Configurar link do GA4 ao BigQuery e replicar a modelagem (raw/trusted/analytics) sobre os eventos reais.
+Antes e depois de publicar as tags, seguir [04_checklist_gtm_ga4_qa.md](04_checklist_gtm_ga4_qa.md).
